@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Portfolio layout checks</title>
+<style>body{font:16px system-ui;color:white;background:#202733}iframe{display:block;border:1px solid #526274;margin:12px 0}</style>
+<h1>Responsive layout checks</h1>
+<script>
+for (const width of [390,320,768,820,1440]){
+  const frame=document.createElement('iframe')
+  frame.title=width+' px'
+  frame.width=width
+  frame.height=850
+  const result=document.createElement('strong')
+  document.body.append(result,frame)
+  frame.onload=()=>{
+    const doc=frame.contentDocument
+    if(!doc) return
+    const fits=doc.documentElement.scrollWidth<=width
+    result.textContent=width+'px · '+(fits?'Fits':'Overflow')+' · '+doc.querySelectorAll('article').length+' projects'
+  }
+  frame.src='index.html'
+}
+</script></html>
