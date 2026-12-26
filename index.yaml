@@ -1,0 +1,31 @@
+apiVersion: v1
+entries:
+  cloudops:
+  - apiVersion: v2
+    name: cloudops
+    description: A rolling deployment for the CloudOps cost and incident dashboard
+    type: application
+    version: 1.0.0
+    appVersion: 1.0.0
+    home: https://github.com/amol-saraf-2076/kubernetes-deployment-platform
+    sources:
+    - https://github.com/amol-saraf-2076/kubernetes-deployment-platform
+    keywords:
+    - kubernetes
+    - cloudops
+    - finops
+    - dashboard
+    - helm
+    maintainers:
+    - name: Amol Saraf
+      url: https://amol-saraf-2076.github.io/
+    annotations:
+      artifacthub.io/license: MIT
+      artifacthub.io/category: monitoring-logging
+      artifacthub.io/images: "- image: amolsaraf2076/cloudops-toolkit@sha256:a5615cc59ed9e130050bb2d63a0655dbb937c33db65d39bb4f457122111159a9\n\
+        \  name: cloudops-toolkit\n"
+    created: '2026-12-26T00:00:00Z'
+    digest: 6a5baa9d2d130367b0169bb0169d9a00de21385dc4dd999c4f68563dfacce587
+    urls:
+    - https://amol-saraf-2076.github.io/cloudops-1.0.0.tgz
+generated: '2026-12-26T00:00:00Z'
