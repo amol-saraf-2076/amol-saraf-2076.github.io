@@ -8,11 +8,26 @@
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 <script src="portfolio.js" defer></script>
+<style>
+#certifications p{max-width:32ch}
+.credentials h3{font-size:20px}
+.credentials ul{list-style:none;padding:0;margin:16px 0 32px}
+.credentials ul:last-child{margin-bottom:0}
+.credentials li{padding:13px 0 13px 20px;border-bottom:1px solid var(--line);position:relative}
+.credentials li::before{content:"";position:absolute;left:1px;top:23px;width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.credentials .advanced li::before{background:var(--accent)}
+.credentials .advanced li:first-child{padding:18px;background:var(--wash);border-radius:12px;border:1px solid var(--accent)}
+.credentials .advanced li:first-child::before{display:none}
+.credentials a{display:block;width:fit-content;margin-top:4px;font-size:14px}
+@media(max-width:970px){.navlinks{gap:14px}nav{gap:12px}.navlinks a{font-size:13px}}
+@media(max-width:780px){.navlinks{display:grid;grid-template-columns:repeat(4,auto);gap:6px}}
+@media(max-width:410px){.navlinks{grid-template-columns:1fr 1fr;column-gap:16px}.navlinks a{padding:3px 0;font-size:14px}}
+</style>
 </head>
 <body>
 <header><nav class="wrap">
 <a class="brand" href="#home"><img src="mark.svg" width="34" height="34" alt="">Amol Saraf</a>
-<div class="navlinks"><a href="#work">Projects</a><a href="#about">Experience</a><a href="#notes">Field notes</a></div>
+<div class="navlinks"><a href="#work">Projects</a><a href="#about">Experience</a><a href="#certifications">Certifications</a><a href="#notes">Field notes</a></div>
 <button id="theme" aria-label="Switch to light mode">☼</button>
 <a class="outline" href="Amol-Saraf.pdf" download>Résumé ↓</a>
 </nav></header>
@@ -49,7 +64,39 @@
 <div><h3>Cloud Analyst · HCLTech</h3><p>I review CloudWatch and Grafana alerts, check Linux system health and coordinate incident escalations in ServiceNow. During maintenance windows I track changes and document recovery steps for the next shift.</p>
 <p>My independent projects explore the same operational questions. How do you spot a cost increase, test a release safely and decide when to roll back?</p>
 <a href="Amol-Saraf.pdf" download>Download résumé ↓</a></div></section>
-<section id="notes" class="split"><div><div class="eyebrow">03 &nbsp; / &nbsp; Field notes</div><h2>From the lab</h2></div>
+<section id="certifications" class="split" aria-labelledby="credentials-title">
+  <div>
+    <div class="eyebrow">03 &nbsp; / &nbsp; Credentials</div>
+    <h2 id="credentials-title">Certifications</h2>
+    <p>Cloud architecture, DevOps, AI and IT service management</p>
+  </div>
+  <div class="credentials">
+    <h3>Professional &amp; Expert</h3>
+    <ul class="advanced">
+      <li><strong>Claude Certified Architect – Professional</strong>
+        <a href="https://www.credly.com/badges/9a76bf9d-b5e6-4fb4-8c6f-26d08023db85" target="_blank" rel="noopener noreferrer">Verify on Credly ↗</a>
+      </li>
+      <li>AWS Certified DevOps Engineer – Professional</li>
+      <li>Microsoft Certified: Azure DevOps Engineer Expert (AZ-400)</li>
+      <li>Google Cloud Professional Cloud Architect</li>
+    </ul>
+    <h3>Associate &amp; Specialist</h3>
+    <ul>
+      <li>AWS Certified SysOps Administrator – Associate</li>
+      <li>Microsoft Certified: Azure Administrator Associate (AZ-104)</li>
+      <li>Google Cloud Associate Cloud Engineer</li>
+      <li>AMD ROCm Associate</li>
+      <li>Certified Partner Specialist: Gemini Enterprise Agent Development</li>
+      <li>Certified Partner Specialist: Gemini Enterprise Deployment</li>
+    </ul>
+    <h3>Foundational</h3>
+    <ul>
+      <li>AWS Certified Cloud Practitioner</li>
+      <li>ITIL 4 Foundation</li>
+    </ul>
+  </div>
+</section>
+<section id="notes" class="split"><div><div class="eyebrow">04 &nbsp; / &nbsp; Field notes</div><h2>From the lab</h2></div>
 <div><details><summary>When a rollout stalls but traffic still works</summary><p>In my kind drill a new pod checks a path that doesn't exist. Kubernetes keeps it out of the ready endpoints. The two older replicas can still serve requests, so a successful HTTP check alone would miss the failed upgrade.</p><p>I compare ready and updated replica counts, inspect the probe in the new pod and check the Helm history. After rolling back to revision 1, I verify the restored /ready path and test the service again.</p><a href="https://github.com/amol-saraf-2076/kubernetes-deployment-platform/blob/main/rollout.sh">Read the drill ↗</a></details>
 <details><summary>Why I separate new AWS charges from growth</summary><p>In the sample report, EC2 climbs from $87.50 to $136.50. I would compare running hours and instance types before recommending a change. VPC spend starts at zero, so percentage growth has no useful denominator. I flag the full $10.50 as a new charge and inspect the usage type.</p><p>RDS drops by $10.50 that same week, cancelling the new VPC charge in the total. A service-level review keeps both changes visible.</p><a href="https://github.com/amol-saraf-2076/aws-cost-optimization-toolkit/blob/main/EXAMPLE.md">Read the report ↗</a></details>
 <details><summary>How I write an incident handover</summary><p>I record the last healthy interval, the first breach and the latest error rate. In this example, two consecutive breaches trigger a page. A deployment near the first breach is a lead. To test it, compare errors by version and check downstream latency before recommending rollback.</p><p>The local rules determine the priority. A responder reviews any optional Bedrock suggestions before acting.</p><a href="https://github.com/amol-saraf-2076/ai-incident-analyzer/blob/main/EXAMPLE.md">Read the handover ↗</a></details></div></section>
