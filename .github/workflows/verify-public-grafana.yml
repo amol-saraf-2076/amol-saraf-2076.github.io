@@ -1,0 +1,95 @@
+name: Public synthetic Grafana compatibility
+on:
+  push:
+    branches: [validate-public-grafana-v08]
+    paths: ['.github/workflows/verify-public-grafana.yml', 'cloudcost-review.json']
+permissions:
+  contents: read
+jobs:
+  verify-public-dashboard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Start ephemeral Grafana OSS and validate public dashboard
+        shell: bash
+        run: |
+          set -euo pipefail
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          export GRAFANA_TEST_PASSWORD="$password"
+          trap 'docker rm -f fadc-public-grafana >/dev/null 2>&1 || true' EXIT
+          docker pull grafana/grafana:12.4.0
+          docker image inspect grafana/grafana:12.4.0 --format '{{json .RepoDigests}}'
+          docker run --rm -d --name fadc-public-grafana -p 127.0.0.1:3000:3000 \
+            -e GF_SECURITY_ADMIN_PASSWORD="$password" \
+            -e GF_ANALYTICS_REPORTING_ENABLED=false \
+            -e GF_ANALYTICS_CHECK_FOR_UPDATES=false \
+            -e GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false \
+            -e GF_USERS_ALLOW_SIGN_UP=false \
+            grafana/grafana:12.4.0
+          python3 - <<'PY'
+          import base64, csv, io, json, os, time, urllib.request
+          from decimal import Decimal
+          base = "http://127.0.0.1:3000"
+          auth = "Basic " + base64.b64encode(("admin:" + os.environ["GRAFANA_TEST_PASSWORD"]).encode()).decode()
+          def req(path, value=None):
+              data = None if value is None else json.dumps(value).encode()
+              r = urllib.request.Request(base + path, data=data, headers={"Authorization":auth,"Content-Type":"application/json"})
+              with urllib.request.urlopen(r, timeout=10) as response:
+                  return json.load(response)
+          for _ in range(45):
+              try:
+                  health = req("/api/health")
+                  if health.get("database") == "ok":
+                      break
+              except Exception:
+                  time.sleep(2)
+          else:
+              raise RuntimeError("Grafana not healthy")
+          print("Grafana runtime", health.get("version"), "database", health.get("database"))
+          source = json.load(open("cloudcost-review.json", encoding="utf-8"))
+          assert len(source["panels"]) == 3 and all("synthetic" in source["description"].lower() for p in source["panels"])
+          uid = "fadc-public-testdata"
+          ds = req("/api/datasources", {"name":"FADC public synthetic","type":"grafana-testdata-datasource","uid":uid,"access":"proxy","isDefault":False})
+          assert ds["datasource"]["uid"] == uid
+          def substitute(value):
+              if isinstance(value, dict): return {k:substitute(v) for k,v in value.items()}
+              if isinstance(value, list): return [substitute(v) for v in value]
+              if value == "${DS_TESTDATA}": return uid
+              return value
+          dashboard = substitute(source)
+          dashboard.pop("__inputs",None)
+          dashboard["uid"] = "fadc-public-compat"
+          saved = req("/api/dashboards/db", {"dashboard":dashboard,"overwrite":False})
+          assert saved["status"] == "success"
+          loaded = req("/api/dashboards/uid/fadc-public-compat")["dashboard"]
+          assert len(loaded["panels"]) == 3
+          assert [p["title"] for p in loaded["panels"]] == [p["title"] for p in source["panels"]]
+          for panel, expected_count in zip(loaded["panels"], [42,1,3]):
+              query = panel["targets"][0]
+              assert query["scenarioId"] == "csv_content"
+              expected_rows = list(csv.reader(io.StringIO(query["csvContent"])))
+              assert len(expected_rows)-1 == expected_count
+              query["datasource"] = {"uid":uid,"type":"grafana-testdata-datasource"}
+              query["refId"] = "A"
+              ans = req("/api/ds/query", {"queries":[query],"from":"1793491200000","to":"1797120000000"})
+              result = ans["results"]["A"]
+              assert not result.get("error"), result.get("error")
+              frames = result["frames"]
+              assert len(frames) == 1
+              columns = frames[0]["data"]["values"]
+              assert len(columns) == len(expected_rows[0]) and all(len(c)==expected_count for c in columns)
+              if panel["id"] == 1:
+                  assert sum(Decimal(str(v)) for v in columns[1][-7:]) == Decimal("387.00")
+                  assert sum(int(v) for v in columns[2]) == 3
+              elif panel["id"] == 2:
+                  assert Decimal(str(columns[1][0])) == Decimal("326.43")
+              elif panel["id"] == 3:
+                  assert columns[1] == ["Review","Hold","Review"]
+                  assert sum(Decimal(str(v)) for v in columns[2]) == Decimal("326.43")
+              print("Actual TestData query passed:", panel["title"], "rows", expected_count)
+          print("PASS: public synthetic dashboard import and 3 data queries; not visual rendering or private backend deployment.")
+          PY
