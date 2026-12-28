@@ -1,0 +1,114 @@
+name: Public synthetic monitoring compatibility
+on:
+  push:
+    branches: [validate-public-grafana-v08]
+    paths: ['.github/workflows/verify-public-monitoring.yml']
+permissions:
+  contents: read
+jobs:
+  verify-public-monitoring:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Scrape public fixture and query via Grafana
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          chmod 755 "$work"
+          exporter=""
+          trap 'docker rm -f fadc-demo-prom fadc-demo-graf >/dev/null 2>&1 || true; if [ -n "$exporter" ]; then kill "$exporter" 2>/dev/null || true; fi; rm -rf "$work"' EXIT
+          export WORK="$work"
+          python3 - <<'PY'
+          import csv, io, json, os, pathlib
+          from decimal import Decimal
+          source=json.load(open("cloudcost-review.json"))
+          rows=list(csv.reader(io.StringIO(source["panels"][0]["targets"][0]["csvContent"])))[1:]
+          assert len(rows)==42
+          weekly=sum(Decimal(row[1]) for row in rows[-7:])
+          flags=sum(int(row[2]) for row in rows)
+          assert weekly==Decimal("387") and flags==3
+          pathlib.Path(os.environ["WORK"],"metrics").write_text("# TYPE demo_weekly_cost_usd gauge\n"+f"demo_weekly_cost_usd {weekly}\n"+"# TYPE demo_anomaly_flags gauge\n"+f"demo_anomaly_flags {flags}\n")
+          PY
+          cat > "$work/prometheus.yml" <<'YAML'
+          global:
+            scrape_interval: 2s
+            evaluation_interval: 2s
+          rule_files:
+            - /etc/prometheus/demo-rules.yml
+          scrape_configs:
+            - job_name: public-synthetic
+              static_configs:
+                - targets: ['127.0.0.1:8910']
+          YAML
+          cat > "$work/demo-rules.yml" <<'YAML'
+          groups:
+            - name: public-demo
+              rules:
+                - alert: PublicDemoAnomalyReview
+                  expr: demo_anomaly_flags > 0
+                  for: 2s
+                  labels:
+                    dataset: synthetic
+                  annotations:
+                    summary: Public synthetic sample only
+          YAML
+          python3 -m http.server 8910 --bind 127.0.0.1 --directory "$work" > /dev/null 2>&1 &
+          exporter=$!
+          docker pull prom/prometheus:v3.17.0
+          docker pull grafana/grafana:12.4.0
+          docker image inspect prom/prometheus:v3.17.0 --format '{{json .RepoDigests}}'
+          docker run --rm --entrypoint=/bin/promtool -v "$work/demo-rules.yml:/etc/prometheus/demo-rules.yml:ro" prom/prometheus:v3.17.0 check rules /etc/prometheus/demo-rules.yml
+          docker run --rm -d --name fadc-demo-prom --network host \
+            -v "$work/prometheus.yml:/etc/prometheus/prometheus.yml:ro" \
+            -v "$work/demo-rules.yml:/etc/prometheus/demo-rules.yml:ro" \
+            prom/prometheus:v3.17.0 --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --web.listen-address=127.0.0.1:9090
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          export GRAFANA_TEST_PASSWORD="$password"
+          docker run --rm -d --name fadc-demo-graf --network host \
+            -e GF_SERVER_HTTP_ADDR=127.0.0.1 -e GF_SECURITY_ADMIN_PASSWORD="$password" \
+            -e GF_ANALYTICS_REPORTING_ENABLED=false -e GF_ANALYTICS_CHECK_FOR_UPDATES=false \
+            -e GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false -e GF_USERS_ALLOW_SIGN_UP=false grafana/grafana:12.4.0
+          python3 - <<'PY'
+          import base64,json,os,time,urllib.request,urllib.parse
+          auth="Basic "+base64.b64encode(("admin:"+os.environ["GRAFANA_TEST_PASSWORD"]).encode()).decode()
+          def read(base,path,value=None,authenticated=False):
+              headers={"Content-Type":"application/json"}
+              if authenticated: headers["Authorization"]=auth
+              body=None if value is None else json.dumps(value).encode()
+              with urllib.request.urlopen(urllib.request.Request(base+path,data=body,headers=headers),timeout=5) as r:
+                  return json.load(r)
+          p="http://127.0.0.1:9090"
+          g="http://127.0.0.1:3000"
+          def query(expr,base=p,prefix="/api/v1/query",authenticated=False):
+              response=read(base,prefix+"?"+urllib.parse.urlencode({"query":expr}),authenticated=authenticated)
+              assert response["status"]=="success"
+              values=response["data"]["result"]
+              assert len(values)==1
+              return float(values[0]["value"][1])
+          for _ in range(45):
+              try:
+                  assert query('up{job="public-synthetic"}')==1
+                  assert query("demo_weekly_cost_usd")==387
+                  assert query("demo_anomaly_flags")==3
+                  alerts=read(p,"/api/v1/alerts")["data"]["alerts"]
+                  assert any(x["labels"]["alertname"]=="PublicDemoAnomalyReview" and x["state"]=="firing" for x in alerts)
+                  assert read(g,"/api/health",authenticated=True)["database"]=="ok"
+                  break
+              except Exception:
+                  time.sleep(2)
+          else:
+              raise RuntimeError("Synthetic scrape, alert or health did not pass")
+          print("Prometheus version",read(p,"/api/v1/status/buildinfo")["data"]["version"])
+          print("Actual scrape OK; weekly cost 387; anomaly flags 3; synthetic alert firing")
+          uid="fadc-demo-prom"
+          result=read(g,"/api/datasources",{"name":"Public synthetic Prometheus","uid":uid,"type":"prometheus","url":p,"access":"proxy","isDefault":False},True)
+          assert result["datasource"]["uid"]==uid
+          assert query("demo_weekly_cost_usd",g,"/api/datasources/proxy/uid/"+uid+"/api/v1/query",True)==387
+          assert query("demo_anomaly_flags",g,"/api/datasources/proxy/uid/"+uid+"/api/v1/query",True)==3
+          print("PASS: Grafana datasource proxy read two actual Prometheus metrics; public synthetic fixture only; no private stack, visual render or real billing.")
+          PY
