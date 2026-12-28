@@ -1,0 +1,146 @@
+{
+  "id": null,
+  "uid": null,
+  "title": "CloudCost AI · Synthetic FADC review",
+  "description": "Synthetic costs and advisory estimates only. Import with a TestData source. No AWS data or credentials. Draft export; live Grafana render not yet verified.",
+  "schemaVersion": 39,
+  "version": 1,
+  "tags": [
+    "finops",
+    "aws",
+    "eks",
+    "synthetic",
+    "fadc"
+  ],
+  "timezone": "utc",
+  "time": {
+    "from": "2026-11-01T00:00:00Z",
+    "to": "2026-12-12T23:59:59Z"
+  },
+  "refresh": "",
+  "__inputs": [
+    {
+      "name": "DS_TESTDATA",
+      "label": "TestData",
+      "type": "datasource",
+      "pluginId": "grafana-testdata-datasource",
+      "pluginName": "TestData"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Daily synthetic cost and anomaly flag",
+      "description": "Each row reconciles daily synthetic allocated costs. Anomaly flag is 0 or 1.",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "${DS_TESTDATA}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 12
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "${DS_TESTDATA}"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "Time,spend_usd,anomaly\n2026-11-01 00:00:00,53.92,0\n2026-11-02 00:00:00,55.86,0\n2026-11-03 00:00:00,55.69,0\n2026-11-04 00:00:00,53.43,0\n2026-11-05 00:00:00,55.37,0\n2026-11-06 00:00:00,55.22,0\n2026-11-07 00:00:00,54.35,0\n2026-11-08 00:00:00,54.90,0\n2026-11-09 00:00:00,54.73,0\n2026-11-10 00:00:00,56.68,0\n2026-11-11 00:00:00,54.41,0\n2026-11-12 00:00:00,54.25,0\n2026-11-13 00:00:00,56.19,0\n2026-11-14 00:00:00,53.92,0\n2026-11-15 00:00:00,55.86,0\n2026-11-16 00:00:00,55.69,0\n2026-11-17 00:00:00,53.43,0\n2026-11-18 00:00:00,55.37,0\n2026-11-19 00:00:00,55.22,0\n2026-11-20 00:00:00,54.35,0\n2026-11-21 00:00:00,54.90,0\n2026-11-22 00:00:00,54.73,0\n2026-11-23 00:00:00,56.68,0\n2026-11-24 00:00:00,54.41,0\n2026-11-25 00:00:00,54.25,0\n2026-11-26 00:00:00,56.19,0\n2026-11-27 00:00:00,53.92,0\n2026-11-28 00:00:00,55.86,0\n2026-11-29 00:00:00,55.69,0\n2026-11-30 00:00:00,53.43,0\n2026-12-01 00:00:00,68.63,1\n2026-12-02 00:00:00,55.22,0\n2026-12-03 00:00:00,54.35,0\n2026-12-04 00:00:00,54.90,0\n2026-12-05 00:00:00,64.27,1\n2026-12-06 00:00:00,56.68,0\n2026-12-07 00:00:00,54.41,0\n2026-12-08 00:00:00,54.25,0\n2026-12-09 00:00:00,56.19,0\n2026-12-10 00:00:00,53.92,1\n2026-12-11 00:00:00,55.86,0\n2026-12-12 00:00:00,55.69,0"
+        }
+      ],
+      "options": {}
+    },
+    {
+      "id": 2,
+      "title": "Conditional monthly savings estimate",
+      "description": "Conditional synthetic estimate; requires node consolidation.",
+      "type": "stat",
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "${DS_TESTDATA}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 8,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "${DS_TESTDATA}"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "Metric,USD\nConditional monthly estimate,326.43"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Advisory review queue",
+      "description": "Advisory-only review or hold.",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-testdata-datasource",
+        "uid": "${DS_TESTDATA}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 12,
+        "w": 16,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-testdata-datasource",
+            "uid": "${DS_TESTDATA}"
+          },
+          "scenarioId": "csv_content",
+          "csvContent": "Workload,Status,Conditional monthly USD\ncheckout-api,Review,205.11\ninventory-api,Hold,0.00\norders-worker,Review,121.32"
+        }
+      ],
+      "options": {}
+    }
+  ]
+}
