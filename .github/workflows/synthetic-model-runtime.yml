@@ -1,0 +1,89 @@
+name: Synthetic open-weight model runtime check
+# Deliberately standalone and public: no private repository checkout, data,
+# credentials, implementation, project artifacts or customer information.
+on:
+  push:
+    branches: [validate-public-gptoss-synthetic-v016]
+    paths: ['.github/workflows/synthetic-model-runtime.yml']
+permissions: {}
+concurrency:
+  group: synthetic-open-weight-runtime
+  cancel-in-progress: false
+jobs:
+  synthetic-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OLLAMA_IMAGE: ollama/ollama:0.40.26@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
+      NODE_IMAGE: node:24.12.0-bookworm-slim@sha256:7326fb2dbdce998edd72140946851be64ef4a643e8715e138ca467e8e9d92c99
+    steps:
+      - name: Check standard runner capacity before downloading any model
+        run: |
+          set -euo pipefail
+          free -h
+          root="$(docker info --format '{{.DockerRootDir}}')"
+          df -h "$root"
+          available="$(df -PB1 "$root" | awk 'NR==2 {print $4}')"
+          memory="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)"
+          test "$memory" -ge 14500000
+          # Model is ~14 GB, plus the runtime image and overhead. Fail closed
+          # rather than editing the runner or purchasing storage.
+          test "$available" -ge 21000000000
+      - name: Fetch official pinned runtime and published model
+        run: |
+          set -euo pipefail
+          docker pull "$OLLAMA_IMAGE"
+          docker pull "$NODE_IMAGE"
+          docker volume create public-synthetic-oss-models
+          docker run -d --name public-synthetic-oss-fetch --pull never --cap-drop ALL --security-opt no-new-privileges:true \
+            -e OLLAMA_NO_CLOUD=1 -e OLLAMA_HOST=127.0.0.1:11434 \
+            -v public-synthetic-oss-models:/root/.ollama "$OLLAMA_IMAGE"
+          for i in $(seq 1 40); do
+            if docker exec public-synthetic-oss-fetch ollama list >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          timeout 400s docker exec public-synthetic-oss-fetch ollama pull gpt-oss:20b
+          docker exec public-synthetic-oss-fetch ollama list
+          docker exec public-synthetic-oss-fetch ollama list | grep -F f38aa0c53da5
+          docker rm -f public-synthetic-oss-fetch
+      - name: Actual local CPU inference with generic synthetic input, network disabled
+        run: |
+          set -euo pipefail
+          docker run -d --name public-synthetic-oss-offline --pull never --network none \
+            --cap-drop ALL --security-opt no-new-privileges:true --cpus 4 --memory 14g --memory-swap 14g \
+            -e OLLAMA_NO_CLOUD=1 -e OLLAMA_HOST=127.0.0.1:11434 -e OLLAMA_NUM_PARALLEL=1 \
+            -e OLLAMA_MAX_LOADED_MODELS=1 -e OLLAMA_CONTEXT_LENGTH=2048 \
+            -v public-synthetic-oss-models:/root/.ollama "$OLLAMA_IMAGE"
+          test "$(docker inspect public-synthetic-oss-offline --format '{{.HostConfig.NetworkMode}}')" = none
+          test -z "$(docker port public-synthetic-oss-offline)"
+          for i in $(seq 1 40); do
+            if docker exec public-synthetic-oss-offline ollama list >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          docker run --rm -i --pull never --network container:public-synthetic-oss-offline \
+            --read-only --cap-drop ALL --security-opt no-new-privileges:true "$NODE_IMAGE" node - <<'JS'
+          const assert = require('node:assert/strict');
+          (async () => {
+            const start = performance.now();
+            const model = 'gpt-oss:20b';
+            const response = await fetch('http://127.0.0.1:11434/api/chat', {
+              method:'POST', headers:{'Content-Type':'application/json'}, signal:AbortSignal.timeout(210000),
+              body:JSON.stringify({model, stream:false, think:'low', options:{temperature:0,num_ctx:2048,num_predict:384},
+                format:{type:'object',additionalProperties:false,required:['a','b'],properties:{a:{type:'string',enum:['investigate','monitor']},b:{type:'string',enum:['investigate','review']}}},
+                messages:[{role:'system',content:'You are evaluating two invented maintenance tickets. If a service has an unresolved health problem, select investigate. If it is healthy and needs a capacity review, select review. Return only the two requested JSON fields.'},{role:'user',content:'Ticket a: error and latency breach, unresolved. Ticket b: healthy, capacity review requested. Select one action for each.'}]})
+            });
+            assert.equal(response.status,200);
+            const result = await response.json();
+            assert.equal(result.model,model);
+            assert.equal(result.done,true);
+            assert.equal(result.done_reason,'stop');
+            assert.ok(result.eval_count>0,'Generated token count must be positive');
+            assert.deepEqual(JSON.parse(result.message.content),{a:'investigate',b:'review'});
+            console.log(JSON.stringify({status:'passed',model,modelIdPrefix:'f38aa0c53da5',genericSyntheticOnly:true,generatedTokens:result.eval_count,elapsedMs:Math.round(performance.now()-start),network:'none',hostPorts:0,privateIntegrationTest:false}));
+          })().catch(e=>{console.error('Actual standalone inference failed:',e.name);process.exitCode=1;});
+          JS
+      - name: Remove only disposable model test resources
+        if: always()
+        run: |
+          docker rm -f public-synthetic-oss-fetch public-synthetic-oss-offline 2>/dev/null || true
+          docker volume rm public-synthetic-oss-models 2>/dev/null || true
