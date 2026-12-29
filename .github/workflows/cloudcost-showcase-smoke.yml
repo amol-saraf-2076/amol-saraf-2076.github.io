@@ -1,0 +1,26 @@
+name: Public CloudCost interview showcase
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/cloudcost-interview-showcase]
+    paths: ['cloudcost-finops.html', 'cloudcost-ai.html', 'cloudcost-dashboard-preview.html', 'tests/public-showcase-smoke.py', '.github/workflows/cloudcost-showcase-smoke.yml']
+permissions:
+  contents: read
+concurrency:
+  group: public-cloudcost-showcase
+  cancel-in-progress: true
+jobs:
+  android-laptop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify public static showcase in laptop and Android-emulated Chrome
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/showcase-tests"
+          "$RUNNER_TEMP/showcase-tests/bin/python" -m pip --isolated install --no-cache-dir --only-binary=:all: --index-url https://pypi.org/simple playwright==1.62.0 pyee==13.0.1 greenlet==3.5.5 typing-extensions==4.16.0
+          "$RUNNER_TEMP/showcase-tests/bin/python" -m pip check
+          CHROMIUM_PATH="$(command -v google-chrome)" "$RUNNER_TEMP/showcase-tests/bin/python" tests/public-showcase-smoke.py
