@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="description" content="FADC synthetic workload selection and review workspace.">
+<title>FADC | Resource workspace</title>
+<link rel="stylesheet" href="resource-workspace.css">
+<script defer src="resource-workspace.js"></script>
+<link rel="stylesheet" href="enterprise.css"><script defer src="enterprise.js"></script></head>
+<body class="app-body page-resources"><header class="app-header"><button id="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="app-nav" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a class="app-brand" href="index.html"><strong>FADC - CloudCost AI</strong><span>AI Powered Cloud Operations and Intelligent Automation Platform</span></a><span class="workspace-chip"><i></i>Demo workspace</span></header><aside id="app-nav" class="app-sidebar"><div class="nav-caption">WORKSPACE</div><nav aria-label="Application navigation"><a href="index.html" data-route="overview" title="Overview"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Overview</span></a><a href="resource-workspace.html" data-route="resources" title="Resource Workspace" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="15" width="18" height="5" rx="1"/><path d="M7 6.5h1M7 17.5h1M12 7v10"/></svg><span>Resource Workspace</span></a><a href="cloudcost-finops.html" data-route="finops" title="FinOps"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 17v-5m5 5V8m5 9V4m5 13V9"/></svg><span>FinOps</span></a><a href="cloudcost-ai.html#scenarios" data-route="ai" title="AI Insights"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg><span>AI Insights</span></a><a href="cloudcost-dashboard-preview.html#monitoring" data-route="monitoring" title="Monitoring"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span>Monitoring</span></a><a href="devops-workspace.html" data-route="devops" title="DevOps"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6a4 4 0 1 0 0 8m8-8a4 4 0 1 1 0 8M7 7l10 10M17 7 7 17"/></svg><span>DevOps</span></a><a href="cloudcost-ai.html#architecture" data-route="cloud" title="Cloud Infrastructure"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 1 1 .2-10A6 6 0 0 1 19 10a4 4 0 0 1 0 8z"/></svg><span>Cloud Infrastructure</span></a><a href="devops-workspace.html?domain=assurance" data-route="security" title="Security and Assurance"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6zM8 12l3 3 5-6"/></svg><span>Security and Assurance</span></a><a href="settings.html" data-route="settings" title="Settings"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3m0-14-3 3m-8 8-3 3"/></svg><span>Settings</span></a><a href="cloudcost-ai.html#evidence" data-route="evidence" title="Project evidence"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7"/></svg><span>Project evidence</span></a></nav><div class="side-bottom"><span class="connection-dot"></span>AWS not connected</div></aside><div class="app-content">
+<a class="skip" href="#main">Skip to resource workspace</a>
+
+<main id="main" class="wrap">
+<div class="page-head"><div><h1>Resource workspace</h1><p>Select a workload and review its cost, operational guardrails, infrastructure scope and recommended next steps.</p></div><span class="pill demo">Synthetic data</span></div>
+<div class="notice"><strong>Read-only demonstration.</strong> No AWS account is connected. These are recorded EKS workloads and conditional estimates, not live resources or actual bills. No infrastructure actions or AI inference are performed.</div>
+<div class="status-grid" aria-label="Workspace totals">
+<div class="stat"><span>Matching workloads</span><strong id="visible-count">3</strong></div>
+<div class="stat"><span>Matching weekly cost</span><strong id="visible-cost">$387.00</strong></div>
+<div class="stat"><span>Conditional monthly estimate</span><strong id="visible-savings">$326.43</strong></div>
+<div class="stat"><span>Matching health holds</span><strong id="visible-holds">1</strong></div>
+</div>
+<section aria-labelledby="selector-title" class="panel select-panel">
+<h2 id="selector-title">Find a resource</h2>
+<div class="filter-grid">
+<label>Search workloads<input type="search" id="search" placeholder="e.g. checkout" autocomplete="off"></label>
+<label>AWS service<select id="service"><option value="">All services</option><option>Amazon EC2</option></select></label>
+<label>Namespace<select id="namespace"><option value="">All namespaces</option><option>commerce</option><option>inventory</option></select></label>
+<label>Review status<select id="status"><option value="">All statuses</option><option>Review</option><option>Hold</option></select></label>
+</div>
+<p class="minor">Region is not recorded for this synthetic dataset and cannot be selected. Workloads are EKS allocations backed by Amazon EC2, not individual EC2 instances.</p>
+<div class="filter-foot"><span role="status" id="result-count">3 workloads found</span><button id="reset" type="button" class="secondary">Reset filters</button></div>
+<div id="resources" class="resource-list" role="group" aria-label="Choose one matching workload"></div>
+<p id="empty" hidden>No workloads match. Change or reset the filters.</p>
+</section>
+<section id="detail" aria-labelledby="selected-name">
+<div class="selection-head"><div><span class="minor">Selected workload</span><h2 id="selected-name" tabindex="-1">checkout-api</h2></div><span id="selected-status" class="pill review">Review</span></div>
+<div class="detail-grid">
+<article class="panel" aria-labelledby="finops-title"><h3 id="finops-title">FinOps · Cost allocation</h3>
+<div class="ring-layout"><div class="ring share-checkout" id="cost-ring" role="img" aria-label="44.6% of full sample weekly cost"><div><strong id="cost-share">44.6%</strong><span>of sample</span></div></div>
+<dl class="rows"><div><dt>Weekly allocated cost</dt><dd id="weekly-cost">$172.75</dd></div><div><dt>Conditional monthly saving</dt><dd id="monthly-saving">$205.11</dd></div></dl></div>
+<p class="minor" id="finops-note">Saving estimate requires feasible node consolidation.</p><a href="cloudcost-finops.html">Full FinOps report</a></article>
+<article class="panel" aria-labelledby="devops-title"><h3 id="devops-title">DevOps · Capacity review</h3>
+<div class="metric"><div><label for="cpu-meter">CPU request (mCPU)</label><strong id="cpu-value">800 → 500</strong></div><meter id="cpu-meter" min="0" max="800" value="500" aria-label="Proposed CPU relative to recorded request"></meter></div>
+<div class="metric"><div><label for="mem-meter">Memory request (MiB)</label><strong id="mem-value">1024 → 704</strong></div><meter id="mem-meter" min="0" max="1024" value="704" aria-label="Proposed memory relative to recorded request"></meter></div>
+<p id="devops-note" class="minor">Validate pod placement, node consolidation and cost commitments before considering any change.</p><a href="cloudcost-dashboard-preview.html#monitoring">Operational and monitoring evidence</a></article>
+<article class="panel" aria-labelledby="cloud-title"><h3 id="cloud-title">Cloud · Resource context</h3>
+<dl class="rows"><div><dt>Cloud provider</dt><dd>AWS (synthetic)</dd></div><div><dt>Allocated service</dt><dd id="cloud-service">Amazon EC2</dd></div><div><dt>Cluster</dt><dd>synthetic-eks</dd></div><div><dt>Namespace</dt><dd id="cloud-namespace">commerce</dd></div><div><dt>Region</dt><dd>Not recorded</dd></div></dl>
+<p class="minor">No account session, role, resource ID or credentials have been requested.</p></article>
+<article class="panel" aria-labelledby="ai-title"><h3 id="ai-title">AI · Recommendation review</h3>
+<div class="minor">Deterministic explanation · Public simulation</div>
+<p id="ai-explanation">Review capacity and potential cost savings before choosing any changes.</p>
+<div class="next-step"><strong>Recommended next step</strong><p id="ai-next">Validate placement, node consolidation and cost commitments; obtain owner approval before remediation.</p></div>
+<p id="ai-signal" class="minor">Recorded anomaly driver: compute cost.</p><a href="cloudcost-ai.html">Recorded AI evaluation</a></article>
+</div>
+</section>
+<noscript><p class="notice">The filters and selected-workload analysis require local JavaScript; it makes no network requests. Use the <a href="cloudcost-finops.html">recorded FinOps report</a> instead.</p></noscript>
+</main>
+<footer class="footer wrap"><a href="index.html">Back to FADC overview</a><span>Recorded synthetic review · No live AWS or model connection</span></footer>
+</div></body>
+</html>
