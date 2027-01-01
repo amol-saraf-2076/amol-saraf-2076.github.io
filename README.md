@@ -2,6 +2,8 @@
 
 [Open the portfolio](https://amol-saraf-2076.github.io/)
 
+[**FADC - CloudCost AI**](https://fadc-cloudcost.pages.dev/) — AI Powered Cloud Operations and Intelligent Automation Platform. The independent public demonstration uses recorded synthetic data; the [historical project evidence](https://amol-saraf-2076.github.io/cloudcost-ai.html) remains available.
+
 Explore a Kubernetes rollback, weekly AWS spend, incident escalation and a canary release gate. Each interactive example runs locally on synthetic data. Follow the CI links to inspect the associated repository tests.
 
 ## Local preview
